@@ -153,15 +153,32 @@
     <div class="fortune" id="fortune">
       <div class="ft-head"><span class="hero-tag">🥠 오늘의 포춘쿠키</span><span class="ft-date" id="ftDate"></span></div>
       <button type="button" class="cookie" id="cookieBtn" aria-label="포춘쿠키 열기">
-        <svg viewBox="0 0 120 84" aria-hidden="true">
-          <ellipse cx="60" cy="74" rx="40" ry="4" fill="#24304A" opacity=".1"/>
-          <g class="half l"><path d="M60 26C42 10 12 20 12 52c10-7 26-8 37 3 3-5 7-7 11-7z" fill="#F4BE62" stroke="#B9772A" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M22 34c6-7 15-10 24-9" stroke="#FFE2A6" stroke-width="4" stroke-linecap="round" opacity=".85"/>
-            <path d="M30 49c6-1 12 1 17 5" stroke="#C98A35" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>
-          <g class="half r"><path d="M60 26c18-16 48-6 48 26-10-7-26-8-37 3-3-5-7-7-11-7z" fill="#EAA94B" stroke="#B9772A" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M90 49c-6-1-12 1-17 5" stroke="#B9772A" stroke-width="2" stroke-linecap="round" opacity=".5"/></g>
-          <path class="tip" d="M54 50l15-3 2 13-15 3z" fill="#FFFDF6" stroke="#D9C49C" stroke-width="1.5"/>
-          <path class="tip" d="M57 55l9-2M58 59l7-1.5" stroke="#E2574C" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+        <svg viewBox="0 0 140 104" aria-hidden="true">
+          <defs>
+            <radialGradient id="ckg" cx="42%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#FFE3A3"/><stop offset=".55" stop-color="#F6BD5E"/><stop offset="1" stop-color="#DD9233"/>
+            </radialGradient>
+            <linearGradient id="ckw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E39A3C"/><stop offset="1" stop-color="#C47A26"/></linearGradient>
+            <clipPath id="ckL"><path d="M0 0H73L67 22L75 40L66 58L73 78L68 104H0Z"/></clipPath>
+            <clipPath id="ckR"><path d="M73 0H140V104H68L73 78L66 58L75 40L67 22Z"/></clipPath>
+            <g id="ckBody">
+              <path d="M70 18C38 18 14 38 14 64c0 4 2 7 6 7 12 0 22-9 34-6 7 2 11 9 16 15 5-6 9-13 16-15 12-3 22 6 34 6 4 0 6-3 6-7 0-26-24-46-56-46z" fill="url(#ckg)" stroke="#B66E1F" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M20 71c12 0 22-9 34-6 7 2 11 9 16 15 5-6 9-13 16-15 12-3 22 6 34 6-8-8-20-12-33-9-7 2-12 6-17 12-5-6-10-10-17-12-13-3-25 1-33 9z" fill="url(#ckw)" opacity=".9"/>
+              <path d="M70 20c-3 18-3 38 0 58" stroke="#C98330" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none"/>
+              <path d="M30 40c7-10 18-15 30-16" stroke="#FFF4D6" stroke-width="5" stroke-linecap="round" opacity=".75" fill="none"/>
+              <circle cx="97" cy="33" r="2.2" fill="#FFF4D6" opacity=".8"/>
+              <ellipse cx="54" cy="46" rx="3" ry="3.6" fill="#3A2A1C"/><circle cx="53" cy="44.6" r="1.1" fill="#fff"/>
+              <ellipse cx="86" cy="46" rx="3" ry="3.6" fill="#3A2A1C"/><circle cx="85" cy="44.6" r="1.1" fill="#fff"/>
+              <ellipse cx="45" cy="54" rx="5" ry="3" fill="#F49A8A" opacity=".75"/>
+              <ellipse cx="95" cy="54" rx="5" ry="3" fill="#F49A8A" opacity=".75"/>
+              <path d="M65 52c2.5 3 7.5 3 10 0" stroke="#3A2A1C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            </g>
+          </defs>
+          <ellipse cx="70" cy="96" rx="44" ry="5" fill="#24304A" opacity=".1"/>
+          <g class="tip"><path d="M60 72l22-5 3.5 16-22 5z" fill="#FFFDF6" stroke="#D9C49C" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M65 78l14-3M66.5 83l10-2" stroke="#E2574C" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></g>
+          <g class="half l"><use href="#ckBody" clip-path="url(#ckL)"/></g>
+          <g class="half r"><use href="#ckBody" clip-path="url(#ckR)"/></g>
         </svg>
         <span class="cookie-hint">눌러서 열어 보기</span>
       </button>
@@ -616,7 +633,7 @@
   /* ── 포춘쿠키 ── */
   .ft-date{font-size:12px;font-weight:700;color:var(--muted)}
   .cookie{flex:1;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;min-height:120px}
-  .cookie svg{width:124px;height:auto;overflow:visible;animation:wiggle 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  .cookie svg{width:140px;height:auto;overflow:visible;animation:wiggle 2.6s ease-in-out infinite;transform-origin:50% 90%}
   .cookie:disabled{cursor:default}
   .cookie:disabled svg{animation:none;opacity:.55;filter:grayscale(.4)}
   .cookie .half{transform-box:fill-box;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .35s .3s}
@@ -624,8 +641,8 @@
   .cookie .r{transform-origin:0 100%}
   .cookie .tip{transition:opacity .2s}
   .cookie.crack svg{animation:none}
-  .cookie.crack .l{transform:translate(-16px,4px) rotate(-24deg);opacity:0}
-  .cookie.crack .r{transform:translate(16px,4px) rotate(24deg);opacity:0}
+  .cookie.crack .l{transform:translate(-18px,6px) rotate(-20deg);opacity:0}
+  .cookie.crack .r{transform:translate(18px,6px) rotate(20deg);opacity:0}
   .cookie.crack .tip{opacity:0}
   .cookie-hint{font-size:13px;font-weight:700;color:var(--muted)}
   .cookie:not(:disabled) .cookie-hint{color:var(--pen)}
