@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>하루 스케줄러</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#F1F3F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1217" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
@@ -305,12 +314,12 @@
         <section class="sec" style="--tape:var(--sky)">
           <h2><span class="left">시간표<span class="n" id="evCount">0</span></span>
             <span class="tl-tools"><button type="button" class="mini" id="compactBtn">빈 시간 접기</button></span></h2>
-          <p class="hint" style="margin:-4px 0 10px;font-size:12px;color:var(--muted)">글자 눌러 수정 · ⠿ 끌어 이동 · 🔔 알람</p>
+          <p class="hint" style="margin:-4px 0 10px;font-size:12px;color:var(--muted)">글자 눌러 수정 · ⠿ 끌어 이동 · ⋯ 더보기</p>
           <div class="alarm-banner hidden" id="alarmBanner">
-            <div><span id="alarmBannerTxt">🔔 알람 일정 0개</span><small>화면이 열려 있으면 10분 전과 정각에 알려 드려요.</small></div>
+            <div><span id="alarmBannerTxt">🔔 알람 일정 0개</span><small>화면이 열려 있을 때 10분 전·정각에 알려요. 앱을 닫아도 받으려면 캘린더에 넣어 두세요.</small></div>
             <div class="acts">
               <button type="button" id="notifBtn">소리·알림 켜기</button>
-              
+              <button type="button" id="calAllBtn">📅 캘린더에 모두 넣기</button>
             </div>
           </div>
           <div class="timeline" id="timeline"></div>
@@ -538,6 +547,12 @@
   /* 몽당이 살짝 흔들기 (움직임 줄이기 설정이면 꺼짐) */
   @keyframes wiggle{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
   html[data-design=b] .mascot-btn svg{animation:wiggle 3.2s ease-in-out infinite;transform-origin:50% 90%}
+
+  .ev-em{flex:0 0 auto;font-size:15px;line-height:1}
+  .ev-menu{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px 4px}
+  .mbtn{display:inline-flex;align-items:center;min-height:38px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .mbtn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+  .ev-act{font-size:17px;font-weight:800}
 </style>
 
 
@@ -626,7 +641,7 @@
   var data = loadDay(day);
   var weekKey = weekKeyOf(parseKey(day));
   var weekData = loadWeek(weekKey);
-  var openTodoPickerId = null, openMoveEventId = null, openEmojiEventId = null, openEditEventId = null;
+  var openTodoPickerId = null, openMoveEventId = null, openEmojiEventId = null, openEditEventId = null, openMenuEventId = null;
   var editorHour = null, editorEmoji = '', editorMin = '00';
   var compact = ssGet('scheduler_compact') === '1';
   var mascotClicks = 0, importArmed = false, undoState = null;
@@ -1002,7 +1017,8 @@
           emojiBtn.addEventListener('click', function(){
             openMoveEventId = null; openEmojiEventId = openEmojiEventId === ev.id ? null : ev.id; renderTimeline();
           });
-          row.appendChild(handle); row.appendChild(chk); row.appendChild(emojiBtn);
+          row.appendChild(handle); row.appendChild(chk);
+          if (ev.emoji){ var es = document.createElement('span'); es.className = 'ev-em'; es.textContent = ev.emoji; row.appendChild(es); }
           if (ev.min && ev.min !== '00'){
             var tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = evLabel(ev); row.appendChild(tm);
           }
@@ -1049,8 +1065,29 @@
             var lt = findTodo(ev.todoId); if (lt) syncTodoTime(lt);
             saveDay(day, data); renderAll(); deletedToast('시간표에서 뺐어요');
           });
-          row.appendChild(bell); row.appendChild(mv); row.appendChild(del);
+          var more = document.createElement('button'); more.type = 'button'; more.className = 'ev-act' + (openMenuEventId === ev.id ? ' bell-on' : '');
+          more.textContent = '⋯'; more.setAttribute('aria-label', '더보기: 시간 바꾸기, 이모지, 캘린더, 삭제');
+          more.addEventListener('click', function(){
+            openEmojiEventId = null; openMoveEventId = null;
+            openMenuEventId = openMenuEventId === ev.id ? null : ev.id; renderTimeline();
+          });
+          row.appendChild(bell); row.appendChild(more);
           wrap.appendChild(row);
+
+          if (openMenuEventId === ev.id){
+            var menu = document.createElement('div'); menu.className = 'ev-menu';
+            var mk = function(label, fn, cls){
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'mbtn' + (cls ? ' ' + cls : '');
+              b.textContent = label; b.addEventListener('click', fn); menu.appendChild(b);
+            };
+            mk('↕ 시간 바꾸기', function(){ openMenuEventId = null; openMoveEventId = ev.id; renderTimeline(); });
+            mk((ev.emoji || '☺') + ' 이모지', function(){ openMenuEventId = null; openEmojiEventId = ev.id; renderTimeline(); });
+            mk('📅 캘린더에 넣기', function(){ downloadIcs([ev]); });
+            var g = document.createElement('a'); g.className = 'mbtn'; g.href = gcalUrl(ev); g.target = '_blank'; g.rel = 'noopener';
+            g.textContent = 'G 구글 캘린더'; menu.appendChild(g);
+            mk('🗑 삭제', function(){ openMenuEventId = null; del.click(); }, 'danger');
+            wrap.appendChild(menu);
+          }
 
           if (openEmojiEventId === ev.id){
             var ep = document.createElement('div'); ep.className = 'emoji-picker';
@@ -1161,6 +1198,46 @@
   function restore(v){
     setTimeout(function(){ var i = document.querySelector('.editor input'); if (i){ i.value = v; i.focus(); } }, 35);
   }
+
+  /* ── 캘린더로 보내기 (앱을 닫아도 알림) ── */
+  var inFrame = (function(){ try{ return window.self !== window.top; }catch(e){ return true; } })();
+  function evDate(ev){ var d = parseKey(day); d.setHours(parseInt(ev.hour,10), parseInt(ev.min || '0',10), 0, 0); return d; }
+  function icsLocal(d){ return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+  function icsUtc(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  function icsEsc(t){ return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function evTitle(ev){ return (ev.emoji ? ev.emoji + ' ' : '') + ev.text; }
+  function buildIcs(evs){
+    var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//haru-scheduler//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH'], now = new Date();
+    evs.forEach(function(ev){
+      var st = evDate(ev), en = new Date(st.getTime() + 30*60000);
+      L.push('BEGIN:VEVENT','UID:' + ev.id + '-' + day + '@haru-scheduler','DTSTAMP:' + icsUtc(now),
+        'DTSTART:' + icsLocal(st),'DTEND:' + icsLocal(en),'SUMMARY:' + icsEsc(evTitle(ev)),
+        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsEsc(ev.text),'TRIGGER:-PT10M','END:VALARM',
+        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsEsc(ev.text),'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+    });
+    L.push('END:VCALENDAR'); return L.join('\r\n');
+  }
+  function downloadIcs(evs){
+    if (!evs.length){ toast('캘린더에 넣을 일정이 없어요'); return; }
+    if (inFrame){ toast('파일로 넣기는 haru-scheduler.vercel.app 에서 돼요. 여기서는 "G 구글 캘린더"를 써 주세요', null, null, 7000); return; }
+    try{
+      var blob = new Blob([buildIcs(evs)], {type:'text/calendar;charset=utf-8'});
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'haru-' + day.replace('day_','') + '.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+      toast('받은 파일을 열면 캘린더에 일정과 알림(10분 전·정각)이 들어가요', null, null, 6000);
+    }catch(e){ toast('캘린더 파일을 만들지 못했어요'); }
+  }
+  function gcalUrl(ev){
+    var st = evDate(ev), en = new Date(st.getTime() + 30*60000), tz = 'Asia/Seoul';
+    try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; }catch(e){}
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evTitle(ev)) +
+      '&dates=' + icsLocal(st) + '/' + icsLocal(en) + '&ctz=' + encodeURIComponent(tz) + '&details=' + encodeURIComponent('하루 스케줄러에서 추가');
+  }
+  document.getElementById('calAllBtn').addEventListener('click', function(){
+    downloadIcs(data.timebox.filter(function(e){ return e.alarm && !e.done; }));
+  });
 
   /* ── 위클리 ── */
   function renderWeekStrip(){
@@ -1305,7 +1382,7 @@
     flushMemos();
     day = keyOf(d); ssSet('scheduler_day', day);
     data = loadDay(day); weekKey = weekKeyOf(d); weekData = loadWeek(weekKey);
-    openTodoPickerId = openMoveEventId = openEmojiEventId = openEditEventId = null; editorHour = null;
+    openTodoPickerId = openMoveEventId = openEmojiEventId = openEditEventId = openMenuEventId = null; editorHour = null;
     renderAll();
   }
   function setMode(m){ mode = m; ssSet('scheduler_mode', m); renderAll(); }
@@ -1448,6 +1525,11 @@
   renderAll();
   checkAlarms();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>

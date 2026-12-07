@@ -1,0 +1,16 @@
+{
+  "name": "하루 스케줄러",
+  "short_name": "하루",
+  "description": "할 일, 시간표, 한 줄 일기를 한곳에 적는 하루 플래너",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F1F3F6",
+  "theme_color": "#F1F3F6",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
