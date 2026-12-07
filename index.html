@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-design="b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>하루 스케줄러</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
   /* VOICE: 다정한 손글씨 다이어리, 조용하고 포근하게
      IDEA: 모눈 노트에 마스킹테이프 붙이고 형광펜 긋는 종이 플래너
@@ -425,6 +425,122 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<style>
+  /* 공통 변경: 모눈 배경 제거, 본문·제목 Noto Sans KR, 명언만 손글씨 유지 */
+  body,button,input,textarea,.hand,.brand,.datebox h1,.mp-chip,h2 .left,h2 .n,.chk-label,.prio-num,.memo,.hour .h,.add,.wday .wn,.stat-box .val,.cal-head,.cal-cell .cnt,.dchip b,.tab{font-family:'Noto Sans KR',system-ui,sans-serif}
+  .quote-line{font-family:'Nanum Pen Script',sans-serif}
+  .page{background-image:none}
+  .brand{font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .datebox h1{font-size:clamp(28px,7.5vw,36px);font-weight:800;letter-spacing:-.02em}
+  .mp-chip{font-size:13px}
+  h2 .left{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .chk-label{font-size:13px;width:34px}
+  .prio-num{font-size:14px}
+  .memo{font-size:16px;line-height:30px;background:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px);background-attachment:local}
+  .hour .h{font-size:14px;padding-top:12px;font-weight:700}
+  .add{font-size:13px;font-weight:600}
+  .wday .wn{font-size:18px}
+  .stat-box .val{font-size:clamp(24px,6.5vw,30px);font-weight:800}
+  .cal-head{font-size:12.5px}
+  .cal-cell .cnt{font-size:15px}
+  .dchip b{font-size:14px}
+  .tab{font-size:15px}
+
+  .top{padding-top:calc(12px + env(safe-area-inset-top))}
+  .hero{margin-bottom:26px}
+
+  /* ── 시안 A · 아이보리 노트: 따뜻한 무지 종이 + 테이프·포스트잇 유지 ── */
+  html[data-design=a]{--desk:#F4EFE6;--paper:#FFFCF6;--grid:transparent;--rule:#E8DECF;--ink:#2B2621;--muted:#7F7468;--pen:#3D6CA3;--red:#D9584A;
+    --hl:#FFDF6B;--hl-soft:rgba(255,223,107,.55);--mint:#86CDB6;--mint-ink:#2E8A6F;--pink:#F2A7BC;--pink-soft:#FBE4EA;--sky:#AECBEA;
+    --note:#FFF3C4;--note2:#FDE2E8;--note3:#E1F2EA;--shadow:0 1px 0 rgba(60,45,30,.05),0 10px 22px -14px rgba(60,45,30,.3)}
+  @media (prefers-color-scheme: dark){html[data-design=a]:not([data-theme=light]){--desk:#17140F;--paper:#221E18;--rule:#3A332A;--ink:#F3EDE4;--muted:#A89D90;--pen:#8FB8E8;--red:#FF7B70;
+    --hl:#C9A93A;--hl-soft:rgba(201,169,58,.3);--mint:#3E9B82;--mint-ink:#8FE0C6;--pink:#C46C88;--pink-soft:#3A2630;--sky:#4C6E94;--note:#3A3422;--note2:#3B2731;--note3:#22362F;--shadow:none}}
+  html[data-design=a][data-theme=dark]{--desk:#17140F;--paper:#221E18;--rule:#3A332A;--ink:#F3EDE4;--muted:#A89D90;--pen:#8FB8E8;--red:#FF7B70;
+    --hl:#C9A93A;--hl-soft:rgba(201,169,58,.3);--mint:#3E9B82;--mint-ink:#8FE0C6;--pink:#C46C88;--pink-soft:#3A2630;--sky:#4C6E94;--note:#3A3422;--note2:#3B2731;--note3:#22362F;--shadow:none}
+  html[data-design=a] .page{border:1px solid var(--rule)}
+  html[data-design=a] h2 .left::before{top:9px;opacity:.6}
+
+  /* ── 시안 B · 화이트 카드: 밝은 회색 바탕 + 흰 카드, 기울기·테이프 없이 정돈 ── */
+  html[data-design=b]{--desk:#F1F3F6;--paper:#FFFFFF;--grid:transparent;--rule:#E5E8EE;--ink:#1F2430;--muted:#687083;--pen:#4F5BD5;--red:#EF5B55;
+    --hl:#FFD84D;--hl-soft:rgba(79,91,213,.12);--mint:#3FB68B;--mint-ink:#1D8A64;--pink:#F59AB5;--pink-soft:#FDEBF1;--sky:#C9D0FF;
+    --note:#F3F4FF;--note2:#FFF1F4;--note3:#EAF8F2;--shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.06)}
+  @media (prefers-color-scheme: dark){html[data-design=b]:not([data-theme=light]){--desk:#0F1217;--paper:#191D25;--rule:#2A303B;--ink:#E8EBF2;--muted:#9AA3B5;--pen:#8F99FF;--red:#FF7A73;
+    --hl-soft:rgba(143,153,255,.16);--mint:#3FB68B;--mint-ink:#7FDDB8;--pink:#E78AA6;--pink-soft:#33222A;--sky:#3A4380;--note:#20243A;--note2:#2E2028;--note3:#1B2E27;--shadow:none}}
+  html[data-design=b][data-theme=dark]{--desk:#0F1217;--paper:#191D25;--rule:#2A303B;--ink:#E8EBF2;--muted:#9AA3B5;--pen:#8F99FF;--red:#FF7A73;
+    --hl-soft:rgba(143,153,255,.16);--mint:#3FB68B;--mint-ink:#7FDDB8;--pink:#E78AA6;--pink-soft:#33222A;--sky:#3A4380;--note:#20243A;--note2:#2E2028;--note3:#1B2E27;--shadow:none}
+  html[data-design=b] .page{border-radius:20px;border:1px solid var(--rule)}
+  @media (min-width:880px){
+    html[data-design=b] .spread{gap:18px}
+    html[data-design=b] .spread .page.left,html[data-design=b] .spread .page.right{border-radius:20px;box-shadow:var(--shadow)}
+  }
+  html[data-design=b] h2 .left{padding-left:16px}
+  html[data-design=b] h2 .left::before{left:0;right:auto;top:50%;bottom:auto;width:8px;height:8px;margin-top:-4px;border-radius:50%;opacity:1;transform:none;clip-path:none}
+  html[data-design=b] .datebox h1 span{background:none;padding:0}
+  html[data-design=b] .datebox .dow{color:var(--pen)}
+  html[data-design=b] .brand{color:var(--ink)}
+  html[data-design=b] .sticky{transform:none;border-radius:20px;background:var(--paper);border:1px solid var(--rule)}
+  html[data-design=b] .sticky::before{display:none}
+  html[data-design=b] .hero-tag{color:var(--pen)}
+  html[data-design=b] .ev,html[data-design=b] .ev:nth-child(odd){transform:none;border-radius:12px;box-shadow:none}
+  html[data-design=b] .hour .h{border-right:2px solid var(--rule)}
+  html[data-design=b] .hour.now .h{color:var(--pen);border-color:var(--pen)}
+  html[data-design=b] .box,html[data-design=b] .ev .ev-chk{border-color:#B9C0CC;border-radius:7px}
+  html[data-design=b] .prio-num{border-color:#B9C0CC;color:var(--muted)}
+  html[data-design=b] .on .box,html[data-design=b] .ev.done .ev-chk{background:var(--mint);border-color:var(--mint);color:#fff}
+  html[data-design=b] .prio.on input,html[data-design=b] .todo.on .todo-inline-input,html[data-design=b] .ev.done .txt{text-decoration-color:var(--muted);text-decoration-thickness:1.5px}
+  html[data-design=b] .pbar{border:0;height:10px;background:var(--desk)}
+  html[data-design=b] .pfill{background:linear-gradient(90deg,var(--pen),var(--mint))}
+  html[data-design=b] .chk-chip{border-style:solid;border-color:var(--rule)}
+  html[data-design=b] .chk-chip.on-weather,html[data-design=b] .chk-chip.on-mood{transform:none}
+  html[data-design=b] .chk-chip.on-weather{background:var(--note);border-color:var(--pen);color:var(--pen)}
+  html[data-design=b] .wday{border-radius:14px}
+  html[data-design=b] .wday.sel{transform:none;background:var(--note);border-color:var(--pen)}
+  html[data-design=b] .stat-box{transform:none!important;border-radius:18px;background:var(--paper)!important;border:1px solid var(--rule)}
+  html[data-design=b] .stat-box .val{color:var(--pen)}
+  html[data-design=b] .cal-cell{border-radius:10px}
+  html[data-design=b] .cal-cell.lv1 .cnt{background:none;color:var(--pen)}
+  html[data-design=b] .cal-cell.lv2{background:var(--note)}
+  html[data-design=b] .cal-cell.lv2 .cnt{background:none;color:var(--pen)}
+  html[data-design=b] .cal-cell.lv3{background:var(--pen)}
+  html[data-design=b] .cal-cell.lv3 .cd{color:#fff}
+  html[data-design=b] .cal-cell.lv3 .cnt{background:none;color:#fff}
+  html[data-design=b] .carry{transform:none;border-radius:999px;background:var(--note);color:var(--pen)}
+  html[data-design=b] .alarm-banner{border-radius:14px;border-width:1.5px}
+  html[data-design=b] .tab.active::after{left:42%;right:42%;bottom:5px;height:4px;border-radius:4px;background:var(--pen);transform:none;opacity:1}
+  html[data-design=b] .tab.active{color:var(--pen)}
+  html[data-design=b] .today-btn{background:var(--pen)}
+  html[data-design=b] .ibtn,html[data-design=b] .nav-btn{border-width:1px}
+  /* ── B + 귀여운 포인트 ── */
+  html[data-design=b]{--ev1:#E3F6EE;--ev2:#FFF4CC;--ev3:#FFE6EE;--ev4:#E8EBFF}
+  @media (prefers-color-scheme: dark){html[data-design=b]:not([data-theme=light]){--ev1:#1B2E27;--ev2:#33301F;--ev3:#33222A;--ev4:#23284A}}
+  html[data-design=b][data-theme=dark]{--ev1:#1B2E27;--ev2:#33301F;--ev3:#33222A;--ev4:#23284A}
+  /* 섹션 제목: 작은 점 대신 형광펜 테이프 */
+  html[data-design=b] h2 .left{padding-left:4px}
+  html[data-design=b] h2 .left::before{left:-3px;right:-6px;top:auto;bottom:1px;width:auto;height:10px;margin-top:0;border-radius:2px;opacity:.5;transform:rotate(-1.2deg);clip-path:polygon(1% 0,100% 10%,99% 100%,0 88%)}
+  /* 몽당이 말풍선 위 분홍 테이프 */
+  html[data-design=b] .sticky::before{display:block;top:-8px;width:58px;height:16px;margin-left:-29px;background:var(--pink);opacity:.8;border-radius:3px;transform:rotate(-3deg)}
+  /* 시간표 일정은 파스텔 포스트잇 색으로 */
+  html[data-design=b] .ev-wrap .ev{background:var(--ev1)}
+  html[data-design=b] .ev-wrap:nth-child(4n+2) .ev{background:var(--ev2)}
+  html[data-design=b] .ev-wrap:nth-child(4n+3) .ev{background:var(--ev3)}
+  html[data-design=b] .ev-wrap:nth-child(4n+4) .ev{background:var(--ev4)}
+  html[data-design=b] .ev.alarm-on{outline:2px solid var(--red);outline-offset:1px}
+  /* 통계 숫자 카드도 파스텔로 */
+  html[data-design=b] .stat-box:nth-child(1){background:var(--ev2)!important}
+  html[data-design=b] .stat-box:nth-child(2){background:var(--ev1)!important}
+  html[data-design=b] .stat-box:nth-child(3){background:var(--ev3)!important}
+  html[data-design=b] .stat-box:nth-child(4){background:var(--ev4)!important}
+  html[data-design=b] .stat-box{border-color:transparent}
+  html[data-design=b] .stat-box .val{color:var(--ink)}
+  /* 완료한 TOP 5에 작은 반짝이 */
+  html[data-design=b] .prio.on .prio-num{position:relative}
+  html[data-design=b] .prio.on .prio-num::after{content:"✦";position:absolute;top:-7px;right:-7px;font-size:11px;color:#F3B249}
+  /* 몽당이 살짝 흔들기 (움직임 줄이기 설정이면 꺼짐) */
+  @keyframes wiggle{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+  html[data-design=b] .mascot-btn svg{animation:wiggle 3.2s ease-in-out infinite;transform-origin:50% 90%}
+</style>
+
+
 <script>
 (function(){
   var START_HOUR = 6, END_HOUR = 23;
@@ -445,7 +561,16 @@
     '오늘 내가 챙긴 작은 디테일이 기분을 살려 줘요.','한 걸음씩 가면 결국 원하는 곳에 닿아요.',
     '빈칸이 남아도 오늘 애쓴 마음은 남아요.','내일 아침 10시에 기분 좋게 만날 수 있게 오늘을 다독여요.'
   ];
-  var EMOJIS = ['💻','📚','🏃','🍽','☕','📸','💄','🛍','🧹','📞','🚗','💤'];
+  var EMOJIS = [
+    '💻','📝','📊','📞','📧','🤝','💼','🗂',
+    '📚','✏️','🎓','🧠',
+    '🏃','🧘','💪','🚴','🏊',
+    '🍽','☕','🍳','🥗','🍰',
+    '🛍','🧹','🧺','🍳','🪴','🐶',
+    '🚗','🚌','✈️','🏥','💊','🏦',
+    '🎬','🎮','🎵','🎨','📸','💄','💅',
+    '🎂','🎁','❤️','👨‍👩‍👧','🛁','💤','⭐'
+  ].filter(function(e, i, a){ return a.indexOf(e) === i; });
   var WEATHER = {sunny:['☀️','맑음'],cloudy:['☁️','흐림'],rain:['🌧','비'],snow:['❄️','눈'],wind:['🌬','바람']};
   var MOOD = {happy:['😊','좋음'],calm:['😌','평온'],fire:['🔥','의욕'],tired:['😴','피곤'],down:['🫧','차분']};
   var DOWS = ['일','월','화','수','목','금','토'];
