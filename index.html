@@ -578,6 +578,19 @@
   .ft-picker button{border:1px solid var(--rule);background:var(--paper);border-radius:10px;font-size:12.5px;padding:7px 2px;cursor:pointer;min-height:36px}
   .ft-picker button.on{border-color:var(--pen);background:var(--note);color:var(--pen);font-weight:700}
   .ft-picker button.wide{grid-column:span 4;color:var(--muted)}
+  /* ── 한 줄 칸과 운세 칸을 같은 크기로, 몽당이는 크게 ── */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr;gap:14px;align-items:stretch;margin-top:16px}
+  .hero .sticky{grid-column:1;grid-row:1;max-width:none;min-height:180px;padding-right:118px;display:flex;flex-direction:column;justify-content:center}
+  .hero .mascot-btn{grid-column:1;grid-row:1;justify-self:end;align-self:end;position:relative;z-index:2;margin:0 12px 10px 0}
+  .hero .mascot-btn svg{width:100px;height:auto;display:block}
+  .hero .fortune{grid-column:2;grid-row:1;margin:0;min-width:0;display:flex;flex-direction:column}
+  .hero .ft-lucky{margin-top:auto;padding-top:10px}
+  @media (max-width:759px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .hero .fortune{grid-column:1;grid-row:2}
+    .hero .sticky{padding-right:104px}
+    .hero .mascot-btn svg{width:88px}
+  }
 </style>
 
 
