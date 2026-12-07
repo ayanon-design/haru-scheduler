@@ -591,6 +591,15 @@
     .hero .sticky{padding-right:104px}
     .hero .mascot-btn svg{width:88px}
   }
+  /* ── 출생 연도 고르기 + 두 칸 글씨 체계 맞춤 ── */
+  .hero .fortune{position:relative}
+  .ft-picker{display:block;position:absolute;left:12px;right:12px;top:54px;z-index:5;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px;box-shadow:0 14px 30px rgba(16,24,40,.18)}
+  .ft-picker label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .ft-picker select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:44px}
+  .ft-picker p{margin:6px 0 0;font-size:11.5px;color:var(--muted);word-break:keep-all}
+  .hero .quote-line{font-size:25px;line-height:1.25;margin-top:6px}
+  .hero .ft-main{font-size:16.5px;line-height:1.45;margin:8px 0 10px}
+  .hero .say,.hero .ft-lucky{font-size:13px}
 </style>
 
 
@@ -831,12 +840,14 @@
     ['올리브','#9CAF5A'],['네이비','#2F3E66'],['로즈','#F28DB2'],['아이보리','#F4EBD9'],['버건디','#8C2F39'],['실버','#C0C6CF']];
   var FT_ITEMS = ['따뜻한 차','손수건','새 펜','이어폰','작은 간식','핸드크림','머리끈','텀블러','포스트잇','좋아하는 노래','책갈피','우산','손거울','사탕','메모장','향초'];
   function fhash(str){ var h = 2166136261; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function getZodiac(){ var raw = lsGet('fortune_zodiac'); if (raw === null) return 3; var z = parseInt(raw, 10); return isNaN(z) || z < 0 || z > 11 ? -1 : z; }
+  function getYear(){ var raw = lsGet('fortune_year'); if (raw === null) return 1987; var y = parseInt(raw, 10); return isNaN(y) ? 1987 : y; }
+  function zOf(y){ return ((y - 4) % 12 + 12) % 12; }
   function renderFortune(){
-    var zi = getZodiac(), base = day + '|' + zi;
+    var y = getYear(), zi = y > 0 ? zOf(y) : -1, base = day + '|' + y;
     var pick = function(salt, n){ return fhash(base + '|' + salt) % n; };
-    document.getElementById('ftZodiac').textContent = zi < 0 ? '띠 고르기 ▾' : ZICON[zi] + ' ' + ZODIAC[zi] + '띠' + (zi === 3 ? ' · 87년생' : '') + ' ▾';
-    document.getElementById('ftMain').textContent = (zi < 0 ? '' : ZODIAC[zi] + '띠 · ') + FT_MAIN[pick('m', FT_MAIN.length)];
+    var who = y > 0 ? String(y).slice(2) + '년생 ' + ZODIAC[zi] + '띠' : '';
+    document.getElementById('ftZodiac').textContent = y > 0 ? ZICON[zi] + ' ' + who + ' ▾' : '나이·띠 고르기 ▾';
+    document.getElementById('ftMain').textContent = (who ? who + ' · ' : '') + FT_MAIN[pick('m', FT_MAIN.length)];
     var stars = document.getElementById('ftStars'); stars.innerHTML = '';
     [['일','w'],['사랑','l'],['건강','h']].forEach(function(c){
       var n = 2 + pick(c[1], 4), el = document.createElement('div'); el.className = 'ft-star';
@@ -849,20 +860,21 @@
     lucky.appendChild(document.createTextNode('행운의 색'));
     var dot = document.createElement('i'); dot.style.background = col[1]; lucky.appendChild(dot);
     lucky.appendChild(document.createTextNode(col[0] + ' · 숫자 ' + num + ' · 아이템 ' + item));
-    var sm = document.createElement('small'); sm.textContent = '재미로 보는 운세예요. 날짜마다 새로 바뀌어요.'; lucky.appendChild(sm);
+    var sm = document.createElement('small'); sm.textContent = '재미로 보는 운세예요. 날짜와 출생 연도마다 달라져요.'; lucky.appendChild(sm);
     var pk = document.getElementById('ftPicker');
     if (!pk.childElementCount){
-      ZODIAC.forEach(function(z, i){
-        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-z', i);
-        b.textContent = ZICON[i] + ' ' + z;
-        b.addEventListener('click', function(){ lsSet('fortune_zodiac', String(i)); pk.classList.add('hidden'); renderFortune(); });
-        pk.appendChild(b);
-      });
-      var none = document.createElement('button'); none.type = 'button'; none.className = 'wide'; none.textContent = '띠 없이 보기';
-      none.addEventListener('click', function(){ lsSet('fortune_zodiac', '-1'); pk.classList.add('hidden'); renderFortune(); });
-      pk.appendChild(none);
+      var lb = document.createElement('label'); lb.setAttribute('for', 'ftYear'); lb.textContent = '태어난 해';
+      var sel = document.createElement('select'); sel.id = 'ftYear';
+      var o0 = document.createElement('option'); o0.value = '0'; o0.textContent = '고르지 않기 (띠 없이 보기)'; sel.appendChild(o0);
+      for (var yy = new Date().getFullYear(); yy >= 1940; yy--){
+        var o = document.createElement('option'); o.value = String(yy);
+        o.textContent = yy + '년생 · ' + ZICON[zOf(yy)] + ' ' + ZODIAC[zOf(yy)] + '띠'; sel.appendChild(o);
+      }
+      sel.addEventListener('change', function(){ lsSet('fortune_year', sel.value); pk.classList.add('hidden'); renderFortune(); });
+      var note = document.createElement('p'); note.textContent = '1~2월생은 설 전이면 앞 해의 띠일 수 있어요. 그럴 땐 앞 해를 골라 주세요.';
+      pk.appendChild(lb); pk.appendChild(sel); pk.appendChild(note);
     }
-    pk.querySelectorAll('[data-z]').forEach(function(b){ b.classList.toggle('on', parseInt(b.getAttribute('data-z'),10) === zi); });
+    document.getElementById('ftYear').value = String(y);
   }
   document.getElementById('ftZodiac').addEventListener('click', function(){ document.getElementById('ftPicker').classList.toggle('hidden'); });
 
