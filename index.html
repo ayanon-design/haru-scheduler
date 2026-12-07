@@ -150,6 +150,13 @@
       <p class="quote-line" id="quoteLine">"작은 시작이 하루의 방향을 바꿔 놓아요."</p>
       <p class="say" id="say">오늘 하루도 가볍게 적어 봐요.</p>
     </div>
+    <div class="fortune" id="fortune">
+      <div class="ft-head"><span class="hero-tag">🔮 오늘의 운세</span><button type="button" class="ft-zodiac" id="ftZodiac">띠 고르기</button></div>
+      <p class="ft-main" id="ftMain"></p>
+      <div class="ft-stars" id="ftStars"></div>
+      <p class="ft-lucky" id="ftLucky"></p>
+      <div class="ft-picker hidden" id="ftPicker"></div>
+    </div>
   </div>
 </header>
 
@@ -553,6 +560,24 @@
   .mbtn{display:inline-flex;align-items:center;min-height:38px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap}
   .mbtn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
   .ev-act{font-size:17px;font-weight:800}
+  /* ── 오늘의 운세 ── */
+  .hero{flex-wrap:wrap;align-items:stretch}
+  .hero .mascot-btn{align-self:flex-end}
+  .fortune{flex:1 1 300px;min-width:260px;background:var(--paper);border:1px solid var(--rule);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+  @media (max-width:759px){.fortune{flex-basis:100%;margin-top:6px}}
+  .ft-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ft-zodiac{border:1px solid var(--rule);background:var(--desk);border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);padding:6px 11px;cursor:pointer;min-height:32px}
+  .ft-main{margin:8px 0 10px;font-size:15px;font-weight:600;line-height:1.5;word-break:keep-all}
+  .ft-stars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ft-star{background:var(--desk);border-radius:12px;padding:7px 4px;font-size:12px;color:var(--muted);text-align:center}
+  .ft-star b{display:block;color:#F3B249;font-size:13px;letter-spacing:1px;margin-top:1px}
+  .ft-lucky{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+  .ft-lucky i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin:0 3px 0 2px;border:1px solid var(--rule)}
+  .ft-lucky small{display:block;font-size:11px;opacity:.8}
+  .ft-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:10px}
+  .ft-picker button{border:1px solid var(--rule);background:var(--paper);border-radius:10px;font-size:12.5px;padding:7px 2px;cursor:pointer;min-height:36px}
+  .ft-picker button.on{border-color:var(--pen);background:var(--note);color:var(--pen);font-weight:700}
+  .ft-picker button.wide{grid-column:span 4;color:var(--muted)}
 </style>
 
 
@@ -751,7 +776,82 @@
     document.getElementById('quoteLine').textContent = '"' + QUOTES[Math.abs(seed) % QUOTES.length] + '"';
     document.querySelectorAll('[data-w]').forEach(function(b){ b.classList.toggle('on-weather', data.weather === b.getAttribute('data-w')); });
     document.querySelectorAll('[data-m]').forEach(function(b){ b.classList.toggle('on-mood', data.mood === b.getAttribute('data-m')); });
+    renderFortune();
   }
+
+  /* ── 오늘의 운세 (재미로 보는, 날짜·띠별로 매일 바뀜) ── */
+  var ZODIAC = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+  var ZICON = ['🐭','🐮','🐯','🐰','🐲','🐍','🐴','🐑','🐵','🐔','🐶','🐷'];
+  var FT_MAIN = [
+    '미뤄 둔 일을 하나 끝내면 마음이 훨씬 가벼워지는 날이에요.',
+    '뜻밖의 연락이 좋은 소식을 가져올 수 있어요.',
+    '오전에 집중력이 좋아요. 중요한 일은 일찍 시작해 보세요.',
+    '작은 친절이 크게 돌아오는 하루예요.',
+    '계획보다 조금 느려도 괜찮아요. 방향이 맞으면 충분해요.',
+    '새로운 아이디어가 떠오르기 쉬워요. 바로 메모해 두세요.',
+    '말 한마디를 부드럽게 하면 일이 술술 풀려요.',
+    '정리정돈을 하면 운이 트이는 날이에요. 책상부터 치워 보세요.',
+    '혼자보다 함께할 때 결과가 좋아요. 도움을 청해도 좋아요.',
+    '오늘은 욕심을 줄이고 하나에 집중하면 성과가 커요.',
+    '기다리던 일이 한 걸음 가까워지는 날이에요.',
+    '평소와 다른 길로 가 보면 기분 좋은 발견이 있어요.',
+    '몸이 보내는 신호를 잘 들어 주세요. 쉬는 것도 실력이에요.',
+    '사소한 실수는 웃으며 넘기면 오히려 행운이 따라요.',
+    '오후에 기분 좋은 일이 생길 것 같아요.',
+    '돈 관리에 신경 쓰면 좋은 날이에요. 충동구매는 한 번 더 생각해요.',
+    '오랜만에 연락한 사람과 즐거운 대화를 나눌 수 있어요.',
+    '자신감을 가져도 좋아요. 오늘의 판단은 꽤 정확해요.',
+    '천천히 꼼꼼하게 하면 칭찬받을 일이 생겨요.',
+    '배우고 싶던 걸 시작하기 좋은 날이에요.',
+    '작은 성취를 스스로 칭찬해 주면 운이 더 좋아져요.',
+    '예상 밖의 변수도 침착하면 기회로 바뀌어요.',
+    '따뜻한 음식이 기운을 북돋아 줘요.',
+    '오늘 적어 둔 계획이 잘 맞아떨어질 거예요.',
+    '주변 사람의 조언에 힌트가 숨어 있어요.',
+    '마음에 걸리던 일을 정리하기 좋은 타이밍이에요.',
+    '저녁 시간에 여유가 생겨요. 나를 위한 시간을 가져 보세요.',
+    '가벼운 산책이 좋은 생각을 데려와요.',
+    '웃는 얼굴이 행운을 부르는 날이에요.',
+    '꾸준히 해 온 일이 빛을 보기 시작해요.'
+  ];
+  var FT_COLORS = [['코랄','#FF7F6E'],['민트','#7FD1B9'],['하늘','#8EC5FF'],['라벤더','#B9A7F5'],['레몬','#FFE066'],['피치','#FFB997'],
+    ['올리브','#9CAF5A'],['네이비','#2F3E66'],['로즈','#F28DB2'],['아이보리','#F4EBD9'],['버건디','#8C2F39'],['실버','#C0C6CF']];
+  var FT_ITEMS = ['따뜻한 차','손수건','새 펜','이어폰','작은 간식','핸드크림','머리끈','텀블러','포스트잇','좋아하는 노래','책갈피','우산','손거울','사탕','메모장','향초'];
+  function fhash(str){ var h = 2166136261; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function getZodiac(){ var raw = lsGet('fortune_zodiac'); if (raw === null) return 3; var z = parseInt(raw, 10); return isNaN(z) || z < 0 || z > 11 ? -1 : z; }
+  function renderFortune(){
+    var zi = getZodiac(), base = day + '|' + zi;
+    var pick = function(salt, n){ return fhash(base + '|' + salt) % n; };
+    document.getElementById('ftZodiac').textContent = zi < 0 ? '띠 고르기 ▾' : ZICON[zi] + ' ' + ZODIAC[zi] + '띠' + (zi === 3 ? ' · 87년생' : '') + ' ▾';
+    document.getElementById('ftMain').textContent = (zi < 0 ? '' : ZODIAC[zi] + '띠 · ') + FT_MAIN[pick('m', FT_MAIN.length)];
+    var stars = document.getElementById('ftStars'); stars.innerHTML = '';
+    [['일','w'],['사랑','l'],['건강','h']].forEach(function(c){
+      var n = 2 + pick(c[1], 4), el = document.createElement('div'); el.className = 'ft-star';
+      el.textContent = c[0];
+      var b = document.createElement('b'); b.textContent = '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+      b.setAttribute('aria-label', c[0] + ' 운 5점 중 ' + n + '점'); el.appendChild(b); stars.appendChild(el);
+    });
+    var col = FT_COLORS[pick('c', FT_COLORS.length)], num = 1 + pick('n', 45), item = FT_ITEMS[pick('i', FT_ITEMS.length)];
+    var lucky = document.getElementById('ftLucky'); lucky.innerHTML = '';
+    lucky.appendChild(document.createTextNode('행운의 색'));
+    var dot = document.createElement('i'); dot.style.background = col[1]; lucky.appendChild(dot);
+    lucky.appendChild(document.createTextNode(col[0] + ' · 숫자 ' + num + ' · 아이템 ' + item));
+    var sm = document.createElement('small'); sm.textContent = '재미로 보는 운세예요. 날짜마다 새로 바뀌어요.'; lucky.appendChild(sm);
+    var pk = document.getElementById('ftPicker');
+    if (!pk.childElementCount){
+      ZODIAC.forEach(function(z, i){
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-z', i);
+        b.textContent = ZICON[i] + ' ' + z;
+        b.addEventListener('click', function(){ lsSet('fortune_zodiac', String(i)); pk.classList.add('hidden'); renderFortune(); });
+        pk.appendChild(b);
+      });
+      var none = document.createElement('button'); none.type = 'button'; none.className = 'wide'; none.textContent = '띠 없이 보기';
+      none.addEventListener('click', function(){ lsSet('fortune_zodiac', '-1'); pk.classList.add('hidden'); renderFortune(); });
+      pk.appendChild(none);
+    }
+    pk.querySelectorAll('[data-z]').forEach(function(b){ b.classList.toggle('on', parseInt(b.getAttribute('data-z'),10) === zi); });
+  }
+  document.getElementById('ftZodiac').addEventListener('click', function(){ document.getElementById('ftPicker').classList.toggle('hidden'); });
 
   function renderMonthPicker(){
     var grid = document.getElementById('mpGrid'); grid.innerHTML = '';
